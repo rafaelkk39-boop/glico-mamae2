@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>GlicoMamãe</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#020817;--surface:#0d1526;--surface2:#162035;--border:#1e2d45;
+  --text:#f0f4ff;--muted:#8fa3c0;--dim:#5a7494;--faint:#3d5470;
+  --purple:#818cf8;--violet:#c084fc;--green:#4ade80;--yellow:#fbbf24;
+  --red:#f87171;--blue:#60a5fa;
+  --grad:linear-gradient(135deg,#818cf8,#c084fc);
+  --header-bg:linear-gradient(135deg,#080f20,#0f1840);
+  --card-shadow:0 2px 14px rgba(0,0,0,.45);
+  --period-sel-bg:#151e3a;--meta-btn-bg:#151e3a;
+}
+.light{
+  --bg:#f1f5f9;--surface:#ffffff;--surface2:#e2e8f0;--border:#cbd5e1;
+  --text:#0f172a;--muted:#475569;--dim:#64748b;--faint:#94a3b8;
+  --header-bg:linear-gradient(135deg,#6366f1,#8b5cf6);
+  --card-shadow:0 1px 4px rgba(0,0,0,.08);
+  --period-sel-bg:#ede9fe;--meta-btn-bg:#ede9fe;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans','Segoe UI',sans-serif;overflow-x:hidden;transition:background .25s,color .2s}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+input[type=number]::-webkit-inner-spin-button{opacity:1}
+input,select,textarea{font-size:16px!important;}
+#app{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto}
+#header{background:var(--header-bg);border-bottom:1px solid var(--border);padding:14px 16px 12px;flex-shrink:0;transition:background .25s}
+#content{flex:1;overflow-y:auto;padding:0 16px 16px}
+#content::-webkit-scrollbar{display:none}
+#nav{flex-shrink:0;background:var(--surface);border-top:1px solid var(--border);display:flex;padding:6px 0 10px;transition:background .25s,border-color .2s}
+.nav-btn{flex:1;background:none;border:none;color:var(--faint);padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:2px;transition:color .2s}
+.nav-btn.active{color:var(--purple)}
+.nav-btn .ni{font-size:18px}
+.nav-btn .nl{font-size:8px}
+.nav-btn.active .nl{font-weight:700}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:var(--purple)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;transition:background .25s,border-color .2s;box-shadow:var(--card-shadow,none)}
+.card-title{font-size:11px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.inp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;transition:background .25s,border-color .2s,color .2s}
+.inp:focus{border-color:var(--purple)}
+textarea.inp{resize:none}
+.btn-primary{width:100%;padding:14px;background:var(--grad);border:none;border-radius:14px;color:#fff;font-size:15px;font-weight:700}
+.btn-ghost{width:100%;padding:12px;background:transparent;border:1px solid var(--border);border-radius:14px;color:var(--dim);font-size:13px;margin-top:8px}
+.btn-success{background:#16a34a!important}
+.period-btn{padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:13px;text-align:left;display:flex;align-items:center;gap:10px;width:100%;margin-bottom:6px;transition:all .15s}
+.period-btn.sel{border-color:var(--purple);background:var(--period-sel-bg);color:var(--purple);font-weight:600}
+.badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;transition:background .25s,border-color .2s;box-shadow:var(--card-shadow,none)}
+.range-bar{position:relative;height:8px;border-radius:8px;background:var(--surface2);overflow:hidden;margin:12px 0 4px}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#334155;border-radius:24px;transition:.3s;cursor:pointer}
+.toggle-slider:before{content:'';position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked+.toggle-slider{background:var(--purple)}
+.toggle input:checked+.toggle-slider:before{transform:translateX(20px)}
+.light .toggle-slider{background:#cbd5e1}
+.day-pill{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);background:transparent;color:var(--dim);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s}
+.day-pill.sel{background:var(--purple);border-color:var(--purple);color:#fff}
+.chart-wrap{overflow-x:auto;padding-bottom:4px}
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:100px;min-width:max-content}
+.chart-bar-wrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+.chart-bar{width:28px;border-radius:4px 4px 0 0;min-height:4px}
+.chart-label{font-size:9px;color:var(--dim);white-space:nowrap}
+.chart-val{font-size:9px;color:var(--muted)}
+.section-hdr{padding:16px 0 8px;font-size:13px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.rec-item{background:var(--surface);border-radius:14px;padding:12px 14px;margin-bottom:8px;transition:background .25s;box-shadow:var(--card-shadow,none)}
+.empty{background:var(--surface);border:1px dashed var(--border);border-radius:16px;padding:28px;text-align:center;color:var(--faint)}
+#banner{position:absolute;top:0;left:0;right:0;z-index:99;padding:10px 16px;background:linear-gradient(135deg,#1e1b4b,#0f172a);border-bottom:2px solid var(--purple);font-size:13px;display:none;max-width:480px;margin:0 auto}
+#banner.show{display:block}
+.modal-wrap{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:20px 16px 28px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto}
+#nome-display{display:flex;align-items:center;gap:6px;cursor:pointer}
+#nome-display:hover .ehint{opacity:1}
+.ehint{font-size:11px;color:rgba(255,255,255,.5);transition:opacity .2s;opacity:0}
+#nome-input-wrap{display:none;align-items:center;gap:6px}
+#nome-input{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:4px 10px;color:#fff;font-size:15px;font-weight:700;outline:none;width:140px}
+.semana-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:8px}
+.sem-cell{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600}
+.sem-cell.passada{background:var(--grad);color:#fff}
+.sem-cell.atual{background:linear-gradient(135deg,#f472b6,#c084fc);color:#fff;transform:scale(1.15);box-shadow:0 0 0 2px #f472b655;position:relative;z-index:1}
+.sem-cell.futura{background:var(--surface2);color:var(--faint)}
+.trim-bar{height:6px;border-radius:3px;flex:1}
+</style>
+</head>
+<body>
+<div id="banner"><span id="banner-txt"></span><button onclick="hideBanner()" style="float:right;background:none;border:none;color:var(--purple);font-size:16px">x</button></div>
+<div id="app">
+  <div id="header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:40px;height:40px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">&#x1F931;</div>
+      <div style="flex:1;min-width:0">
+        <div id="nome-display" onclick="startEditNome()">
+          <div id="nome-txt" style="font-size:16px;font-weight:700;color:#fff;letter-spacing:-.3px">GlicoMama</div>
+          <span class="ehint">edit</span>
+        </div>
+        <div id="nome-input-wrap">
+          <input id="nome-input" maxlength="24" onkeydown="nomeKey(event)" onblur="saveNome()"/>
+          <button onclick="saveNome()" style="background:rgba(255,255,255,.2);border:none;border-radius:6px;padding:4px 8px;color:#fff;font-size:12px">OK</button>
+        </div>
+        <div style="font-size:11px;color:#c7d2fe">Controle de Diabetes Gestacional</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <button id="theme-btn" onclick="toggleTheme()" style="background:rgba(255,255,255,.2);border:none;border-radius:10px;padding:6px 8px;font-size:16px;color:#fff;line-height:1">&#x1F319;</button>
+        <span style="font-size:18px">&#x1F514;</span>
+      </div>
+    </div>
+  </div>
+  <div id="content"></div>
+  <nav id="nav">
+    <button class="nav-btn active" data-tab="dashboard" onclick="goTab('dashboard')"><span class="ni">&#x1F3E0;</span><span class="nl">Inicio</span><div class="nav-dot" id="dot-dashboard"></div></button>
+    <button class="nav-btn" data-tab="registro" onclick="goTab('registro')"><span class="ni">+</span><span class="nl">Registrar</span><div class="nav-dot" style="display:none" id="dot-registro"></div></button>
+    <button class="nav-btn" data-tab="gestacao" onclick="goTab('gestacao')"><span class="ni">&#x1F930;</span><span class="nl">Gestacao</span><div class="nav-dot" style="display:none" id="dot-gestacao"></div></button>
+    <button class="nav-btn" data-tab="lembretes" onclick="goTab('lembretes')"><span class="ni">&#x1F514;</span><span class="nl">Lembretes</span><div class="nav-dot" style="display:none" id="dot-lembretes"></div></button>
+    <button class="nav-btn" data-tab="metas" onclick="goTab('metas')"><span class="ni">&#x1F3AF;</span><span class="nl">Metas</span><div class="nav-dot" style="display:none" id="dot-metas"></div></button>
+    <button class="nav-btn" data-tab="historico" onclick="goTab('historico')"><span class="ni">&#x1F4CB;</span><span class="nl">Historico</span><div class="nav-dot" style="display:none" id="dot-historico"></div></button>
+  </nav>
+</div>
+<script>
+const PERIODOS=[
+  {id:'jejum',label:'Jejum',icon:'&#x1F319;',desc:'Antes do cafe',tipo:'jejum'},
+  {id:'cafe_antes',label:'Pre-Cafe',icon:'&#x2600;&#xFE0F;',desc:'Antes do cafe da manha',tipo:'jejum'},
+  {id:'cafe_depois',label:'Pos-Cafe',icon:'&#x1F950;',desc:'2h apos cafe',tipo:'pos'},
+  {id:'almoco_antes',label:'Pre-Almoco',icon:'&#x1F55B;',desc:'Antes do almoco',tipo:'jejum'},
+  {id:'almoco_depois',label:'Pos-Almoco',icon:'&#x1F37D;&#xFE0F;',desc:'2h apos almoco',tipo:'pos'},
+  {id:'jantar_antes',label:'Pre-Jantar',icon:'&#x1F305;',desc:'Antes do jantar',tipo:'jejum'},
+  {id:'jantar_depois',label:'Pos-Jantar',icon:'&#x1F319;',desc:'2h apos jantar',tipo:'pos'},
+];
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sab'];
+const DEF_METAS={jejum_min:70,jejum_desejavel:95,jejum_max:105,pos_min:100,pos_desejavel:140,pos_max:180};
+const DEF_LEMBRETES=[
+  {id:1,label:'Jejum',icon:'&#x1F319;',horario:'07:00',dias:[0,1,2,3,4,5,6],ativo:true},
+  {id:2,label:'Pos-Cafe',icon:'&#x1F950;',horario:'09:30',dias:[0,1,2,3,4,5,6],ativo:true},
+  {id:3,label:'Pre-Almoco',icon:'&#x1F55B;',horario:'12:00',dias:[0,1,2,3,4,5,6],ativo:false},
+  {id:4,label:'Pos-Almoco',icon:'&#x1F37D;&#xFE0F;',horario:'14:00',dias:[0,1,2,3,4,5,6],ativo:true},
+  {id:5,label:'Pos-Jantar',icon:'&#x1F319;',horario:'21:00',dias:[0,1,2,3,4,5,6],ativo:true},
+];
+const SAMPLE=[
+  {id:1,date:'2025-04-28',period:'jejum',glucose:88,notes:''},
+  {id:2,date:'2025-04-28',period:'cafe_depois',glucose:132,notes:''},
+  {id:3,date:'2025-04-28',period:'almoco_depois',glucose:138,notes:'Arroz e feijao'},
+  {id:4,date:'2025-04-29',period:'jejum',glucose:92,notes:''},
+  {id:5,date:'2025-04-29',period:'cafe_depois',glucose:145,notes:'Pao de queijo'},
+  {id:6,date:'2025-04-29',period:'almoco_depois',glucose:122,notes:''},
+  {id:7,date:'2025-04-30',period:'jejum',glucose:98,notes:'Dormiu mal'},
+  {id:8,date:'2025-04-30',period:'cafe_depois',glucose:155,notes:''},
+  {id:9,date:'2025-04-30',period:'jantar_depois',glucose:118,notes:''},
+  {id:10,date:'2025-05-01',period:'jejum',glucose:86,notes:''},
+  {id:11,date:'2025-05-01',period:'cafe_depois',glucose:128,notes:''},
+  {id:12,date:'2025-05-01',period:'almoco_depois',glucose:141,notes:'Massa'},
+  {id:13,date:'2025-05-02',period:'jejum',glucose:91,notes:''},
+  {id:14,date:'2025-05-02',period:'cafe_depois',glucose:136,notes:''},
+  {id:15,date:'2025-05-03',period:'jejum',glucose:94,notes:''},
+  {id:16,date:'2025-05-03',period:'almoco_depois',glucose:133,notes:''},
+  {id:17,date:'2025-05-04',period:'jejum',glucose:89,notes:''},
+];
+const MARCOS=[
+  {sem:6,txt:'Coracao comeca a bater',icon:'&#x1F493;'},
+  {sem:8,txt:'Orgaos em formacao',icon:'&#x1F9EC;'},
+  {sem:10,txt:'Feto se move pela 1a vez',icon:'&#x1F938;'},
+  {sem:12,txt:'Fim do 1 trimestre',icon:'&#x1F389;'},
+  {sem:16,txt:'Possivel sentir chutes',icon:'&#x1F45F;'},
+  {sem:20,txt:'Ultrassom morfologico',icon:'&#x1F52C;'},
+  {sem:24,txt:'Fim do 2 trimestre',icon:'&#x1F38A;'},
+  {sem:28,txt:'Olhos se abrem',icon:'&#x1F441;&#xFE0F;'},
+  {sem:32,txt:'Bebe se vira de cabeca para baixo',icon:'&#x1F504;'},
+  {sem:36,txt:'Considerado a termo precoce',icon:'&#x2B50;'},
+  {sem:40,txt:'Data provavel do parto',icon:'&#x1F476;'},
+];
+
+// Tamanho do feto por semana (comprimento cabeça-calcanhar aproximado)
+const TAMANHOS={
+  4:{cm:'0.1',comp:'Semente de papoula',icon:'🌱'},
+  5:{cm:'0.2',comp:'Semente de gergelim',icon:'🌿'},
+  6:{cm:'0.6',comp:'Lentilha',icon:'🫘'},
+  7:{cm:'1.0',comp:'Mirtilo',icon:'🫐'},
+  8:{cm:'1.6',comp:'Framboesa',icon:'🍓'},
+  9:{cm:'2.3',comp:'Azeitona',icon:'🫒'},
+  10:{cm:'3.1',comp:'Morango',icon:'🍓'},
+  11:{cm:'4.1',comp:'Figo',icon:'🍈'},
+  12:{cm:'5.4',comp:'Limão',icon:'🍋'},
+  13:{cm:'7.4',comp:'Ervilha-torta',icon:'🫛'},
+  14:{cm:'8.7',comp:'Punho fechado',icon:'✊'},
+  15:{cm:'10.1',comp:'Maçã',icon:'🍎'},
+  16:{cm:'11.6',comp:'Abacate',icon:'🥑'},
+  17:{cm:'13.0',comp:'Pera',icon:'🍐'},
+  18:{cm:'14.2',comp:'Pimentão',icon:'🫑'},
+  19:{cm:'15.3',comp:'Tomate',icon:'🍅'},
+  20:{cm:'16.4',comp:'Banana',icon:'🍌'},
+  21:{cm:'26.7',comp:'Cenoura',icon:'🥕'},
+  22:{cm:'27.8',comp:'Espiga de milho',icon:'🌽'},
+  23:{cm:'28.9',comp:'Manga',icon:'🥭'},
+  24:{cm:'30.0',comp:'Espiga de milho grande',icon:'🌽'},
+  25:{cm:'34.6',comp:'Nabo',icon:'🥬'},
+  26:{cm:'35.6',comp:'Alface romana',icon:'🥬'},
+  27:{cm:'36.6',comp:'Couve-flor',icon:'🥦'},
+  28:{cm:'37.6',comp:'Berinjela',icon:'🍆'},
+  29:{cm:'38.6',comp:'Abóbora pequena',icon:'🎃'},
+  30:{cm:'39.9',comp:'Chuchu',icon:'🥒'},
+  31:{cm:'41.1',comp:'Coco',icon:'🥥'},
+  32:{cm:'42.4',comp:'Jicama',icon:'🫚'},
+  33:{cm:'43.7',comp:'Ananás pequeno',icon:'🍍'},
+  34:{cm:'45.0',comp:'Melão cantalupo',icon:'🍈'},
+  35:{cm:'46.2',comp:'Mel',icon:'🍯'},
+  36:{cm:'47.4',comp:'Alface-iceberg',icon:'🥬'},
+  37:{cm:'48.6',comp:'Acelga suíça',icon:'🌿'},
+  38:{cm:'49.8',comp:'Ruibarbo',icon:'🌱'},
+  39:{cm:'50.7',comp:'Melancia pequena',icon:'🍉'},
+  40:{cm:'51.2',comp:'Melancia',icon:'🍉'},
+};
+
+function getTamanho(sem){
+  // find closest week
+  const weeks=Object.keys(TAMANHOS).map(Number).sort((a,b)=>a-b);
+  let best=weeks[0];
+  for(const w of weeks){ if(w<=sem) best=w; else break; }
+  return TAMANHOS[best]||null;
+}
+
+let S={
+  tab:'dashboard',records:[...SAMPLE],
+  metas:{...DEF_METAS},metasDraft:{...DEF_METAS},
+  lembretes:JSON.parse(JSON.stringify(DEF_LEMBRETES)),
+  form:{date:td(),period:'jejum',glucose:'',notes:''},
+  editId:null,lDraft:null,theme:'dark',
+  nome:'GlicoMama',
+  gestSemana:null,gestDia:0,gestDataRef:null,_editGest:false,
+};
+
+function td(){return new Date().toISOString().split('T')[0]}
+function fmt(d){return new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
+function fmtL(d){return new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'})}
+
+function semanasGestacao(){
+  if(!S.gestSemana) return null;
+  let total=S.gestSemana*7+(S.gestDia||0);
+  if(S.gestDataRef){
+    const ref=new Date(S.gestDataRef+'T12:00:00');
+    const hoje=new Date();
+    total+=Math.floor((hoje-ref)/(1000*60*60*24));
+  }
+  return{semanas:Math.min(Math.floor(total/7),42),dias:total%7,total};
+}
+function dataParto(){
+  const sg=semanasGestacao();if(!sg)return null;
+  const p=new Date();p.setDate(p.getDate()+(40*7-sg.total));return p;
+}
+function trimestre(s){return s<=12?1:s<=24?2:3;}
+
+function status(val,metas,period){
+  if(!val)return null;
+  const p=PERIODOS.find(p=>p.id===period);
+  const t=p?p.tipo:'pos';
+  const mn=metas[t+'_min'],ds=metas[t+'_desejavel'],mx=metas[t+'_max'];
+  if(val<mn) return{label:'Baixo',color:'#60a5fa',bg:'#0c1a2e'};
+  if(val<=ds) return{label:'Otimo',color:'#4ade80',bg:'#052e16'};
+  if(val<=mx) return{label:'Atencao',color:'#fbbf24',bg:'#451a03'};
+  return{label:'Alto',color:'#f87171',bg:'#450a0a'};
+}
+function stats(){
+  const r=S.records;if(!r.length)return null;
+  const avg=Math.round(r.reduce((a,b)=>a+b.glucose,0)/r.length);
+  const high=r.filter(x=>{const p=PERIODOS.find(p=>p.id===x.period);return x.glucose>S.metas[(p?p.tipo:'pos')+'_max']}).length;
+  const ok=r.filter(x=>{const p=PERIODOS.find(p=>p.id===x.period);const t=p?p.tipo:'pos';return x.glucose>=S.metas[t+'_min']&&x.glucose<=S.metas[t+'_desejavel']}).length;
+  return{avg,high,pct:Math.round(ok/r.length*100)};
+}
+function chartData(){
+  const by={};
+  S.records.forEach(r=>{
+    if(!by[r.date])by[r.date]={date:r.date,vals:[]};
+    by[r.date].vals.push(r.glucose);
+  });
+  return Object.values(by).sort((a,b)=>a.date.localeCompare(b.date)).map(d=>({
+    date:fmt(d.date),avg:Math.round(d.vals.reduce((a,b)=>a+b,0)/d.vals.length),
+  })).slice(-10);
+}
+
+// Nome editavel
+function startEditNome(){
+  document.getElementById('nome-display').style.display='none';
+  const w=document.getElementById('nome-input-wrap');w.style.display='flex';
+  const i=document.getElementById('nome-input');i.value=S.nome;i.focus();i.select();
+}
+function saveNome(){
+  const v=document.getElementById('nome-input').value.trim();
+  if(v)S.nome=v;
+  document.getElementById('nome-txt').textContent=S.nome;
+  document.getElementById('nome-display').style.display='flex';
+  document.getElementById('nome-input-wrap').style.display='none';
+}
+function nomeKey(e){if(e.key==='Enter')saveNome();}
+
+function toggleTheme(){
+  S.theme=S.theme==='dark'?'light':'dark';
+  document.body.classList.toggle('light',S.theme==='light');
+  document.getElementById('theme-btn').innerHTML=S.theme==='light'?'&#x1F319;':'&#x2600;&#xFE0F;';
+}
+function goTab(t){
+  S.tab=t;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  document.querySelectorAll('.nav-dot').forEach(d=>d.style.display='none');
+  const dot=document.getElementById('dot-'+t);if(dot)dot.style.display='block';
+  render();document.getElementById('content').scrollTop=0;
+}
+function showBanner(msg){
+  document.getElementById('banner-txt').textContent=msg;
+  document.getElementById('banner').classList.add('show');
+  setTimeout(hideBanner,4000);
+}
+function hideBanner(){document.getElementById('banner').classList.remove('show')}
+
+function render(){
+  const c=document.getElementById('content');
+  const map={dashboard:rDash,registro:rReg,gestacao:rGest,lembretes:rLem,metas:rMetas,historico:rHist};
+  c.innerHTML=(map[S.tab]||rDash)();
+  bindForm();
+}
+
+function navGest(){goTab('gestacao');}
+function rDashGest(sg){
+  if(!sg) return '<div style="background:var(--surface);border:1px dashed var(--border);border-radius:14px;padding:12px 16px;margin:12px 0;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="navGest()"><div style="font-size:22px">&#x1F930;</div><div><div style="font-size:13px;font-weight:600">Configure a gestacao</div><div style="font-size:11px;color:var(--dim)">Informe a semana para acompanhar</div></div></div>';
+  var sem=sg.semanas,d=sg.dias,t=getTamanho(sem),h='',celulas='';
+  for(var s=1;s<=40;s++){
+    var cls='sem-cell'+(s<sem?' passada':s===sem?' atual':' futura');
+    celulas+='<div class="'+cls+'" style="font-size:8px">'+s+'</div>';
+  }
+  h='<div style="background:var(--surface);border:1px solid #f472b644;border-radius:16px;padding:14px 16px;margin:12px 0;cursor:pointer" onclick="navGest()">';
+  h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">';
+  h+='<div style="font-size:24px">&#x1F930;</div>';
+  h+='<div style="flex:1"><div style="font-size:14px;font-weight:700;color:#f9a8d4">'+sem+'ª sem.'+(d>0?' e '+d+' dia'+(d>1?'s':''):'')+' de gestação</div>';
+  h+='<div style="font-size:11px;color:var(--dim);margin-top:1px">'+trimestre(sem)+'º tri · '+Math.round(sem/40*100)+'% concluído</div></div>';
+  if(t) h+='<div style="text-align:center;background:var(--surface2);border-radius:10px;padding:6px 10px;flex-shrink:0"><div style="font-size:20px">'+t.icon+'</div><div style="font-size:11px;font-weight:700;color:#f9a8d4">'+t.cm+' cm</div><div style="font-size:8px;color:var(--dim)">'+t.comp+'</div></div>';
+  h+='</div>';
+  h+='<div style="height:4px;background:var(--surface2);border-radius:4px;margin-bottom:10px;overflow:hidden"><div style="height:100%;width:'+Math.min(sem/40*100,100)+'%;background:linear-gradient(90deg,#f472b6,#c084fc);border-radius:4px"></div></div>';
+  h+='<div class="semana-grid" style="gap:3px">'+celulas+'</div>';
+  h+='<div style="display:flex;gap:8px;margin-top:6px">';
+  h+='<div style="display:flex;align-items:center;gap:3px"><div style="width:8px;height:8px;border-radius:2px;background:linear-gradient(135deg,#818cf8,#c084fc)"></div><span style="font-size:8px;color:var(--dim)">Passada</span></div>';
+  h+='<div style="display:flex;align-items:center;gap:3px"><div style="width:8px;height:8px;border-radius:2px;background:linear-gradient(135deg,#f472b6,#c084fc)"></div><span style="font-size:8px;color:var(--dim)">Atual</span></div>';
+  h+='<div style="display:flex;align-items:center;gap:3px"><div style="width:8px;height:8px;border-radius:2px;background:var(--surface2)"></div><span style="font-size:8px;color:var(--dim)">Por vir</span></div>';
+  h+='</div></div>';
+  return h;
+}
+function rDash(){
+  const s=stats(),ch=chartData();
+  const todayRecs=S.records.filter(r=>r.date===td()).sort((a,b)=>PERIODOS.findIndex(p=>p.id===a.period)-PERIODOS.findIndex(p=>p.id===b.period));
+  const maxA=ch.length?Math.max(...ch.map(d=>d.avg),200):200;
+  const sg=semanasGestacao();
+  const cards=[
+    {label:'Media Glicemia',v:s?s.avg:'--',u:'mg/dL',i:'&#x1F4CA;',c:'#818cf8'},
+    {label:'No Alvo',v:s?s.pct:'--',u:'%',i:'&#x1F3AF;',c:'#4ade80'},
+    
+    {label:'Leituras Altas',v:s?s.high:'--',u:'ocorr.',i:'&#x26A0;&#xFE0F;',c:'#fbbf24'},
+  ];
+  return `
+${rDashGest(sg)}
+<div class="section-hdr">Resumo Geral</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+  <div class="stat-card" style="border-left:3px solid #818cf8">
+    <div style="font-size:16px;margin-bottom:8px">${cards[0].i}</div>
+    <div style="font-size:26px;font-weight:800;color:${cards[0].c};letter-spacing:-1px">${cards[0].v}<span style="font-size:11px;color:var(--dim);margin-left:3px;font-weight:400">${cards[0].u}</span></div>
+    <div style="font-size:11px;color:var(--dim);margin-top:4px">${cards[0].label}</div>
+  </div>
+  <div class="stat-card" style="border-left:3px solid #4ade80">
+    <div style="font-size:16px;margin-bottom:8px">${cards[1].i}</div>
+    <div style="font-size:26px;font-weight:800;color:${cards[1].c};letter-spacing:-1px">${cards[1].v}<span style="font-size:11px;color:var(--dim);margin-left:3px;font-weight:400">${cards[1].u}</span></div>
+    <div style="font-size:11px;color:var(--dim);margin-top:4px">${cards[1].label}</div>
+    <div style="margin-top:8px;height:4px;border-radius:4px;background:var(--surface2);overflow:hidden"><div style="height:100%;width:${s?Math.min(s.pct,100):0}%;background:linear-gradient(90deg,#4ade80,#818cf8);border-radius:4px;transition:width .5s"></div></div>
+  </div>
+</div>
+<div class="stat-card" style="margin-bottom:10px;display:flex;align-items:center;gap:16px;border-left:3px solid #fbbf24">
+  <div style="font-size:24px">${cards[2].i}</div>
+  <div style="flex:1">
+    <div style="font-size:12px;color:var(--dim)">${cards[2].label}</div>
+  </div>
+  <div style="font-size:28px;font-weight:800;color:${s&&s.high>0?'#fbbf24':'#4ade80'}">${cards[2].v}<span style="font-size:12px;color:var(--dim);margin-left:3px;font-weight:400">${cards[2].u}</span></div>
+</div>
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div class="card-title" style="margin-bottom:0">Metas Glicemicas</div>
+    <button onclick="goTab('metas')" style="font-size:11px;color:var(--purple);background:var(--meta-btn-bg);border:1px solid #818cf833;border-radius:8px;padding:4px 10px;font-weight:600">Editar</button>
+  </div>
+  ${[{l:'Jejum / Pre-Refeicao',mn:S.metas.jejum_min,ds:S.metas.jejum_desejavel,mx:S.metas.jejum_max},{l:'2h Pos-Refeicao',mn:S.metas.pos_min,ds:S.metas.pos_desejavel,mx:S.metas.pos_max}].map((m,i)=>`<div style="padding:8px 0;${i===0?'border-bottom:1px solid var(--border)':''}"><div style="font-size:11px;color:var(--dim);margin-bottom:5px">${m.l}</div><div style="display:flex;gap:6px"><span class="badge" style="color:#60a5fa;background:#0c1a2e">min ${m.mn}</span><span class="badge" style="color:#4ade80;background:#052e16">v ${m.ds}</span><span class="badge" style="color:#f87171;background:#450a0a">max ${m.mx}</span></div></div>`).join('')}
+</div>
+${ch.length>1?`<div class="card"><div class="card-title">Tendencia (media diaria)</div><div class="chart-wrap"><div class="chart-bars">${ch.map(d=>{const h=Math.round((d.avg/maxA)*90);const st=status(d.avg,S.metas,'almoco_depois');return`<div class="chart-bar-wrap"><div class="chart-val">${d.avg}</div><div class="chart-bar" style="height:${h}px;background:${(st?st.color:'#818cf8')}44;border-top:2px solid ${(st?st.color:'#818cf8')}"></div><div class="chart-label">${d.date}</div></div>`;}).join('')}</div></div></div>`:''}
+<div class="section-hdr">Hoje -- ${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}</div>
+${todayRecs.length===0?`<div class="empty"><div style="font-size:32px;margin-bottom:8px">&#x1F4CB;</div><div>Nenhum registro hoje ainda</div><button onclick="goTab('registro')" style="margin-top:12px;padding:8px 20px;border-radius:20px;background:var(--grad);color:#fff;border:none;font-size:13px;font-weight:600">Registrar agora</button></div>`:PERIODOS.map(p=>{const rec=todayRecs.find(r=>r.period===p.id);if(!rec)return'';const st=status(rec.glucose,S.metas,rec.period);return`<div class="rec-item" style="border:1px solid ${st?st.color:'#fff'}33;display:flex;align-items:center;gap:12px"><div style="font-size:20px">${p.icon}</div><div style="flex:1"><div style="font-size:13px;font-weight:600">${p.label}</div><div style="font-size:11px;color:var(--dim)">${p.desc}</div></div><div style="text-align:right"><div style="font-size:20px;font-weight:700;color:${st?st.color:'#fff'}">${rec.glucose}</div><div style="font-size:10px;color:var(--dim)">mg/dL</div></div></div>`;}).join('')}`;
+}
+
+function rGest(){
+  const sg=semanasGestacao();
+  const parto=dataParto();
+  if(!S.gestSemana){
+    return`<div class="section-hdr">Gestacao</div>
+<div class="card" style="text-align:center;padding:28px 20px">
+  <div style="font-size:48px;margin-bottom:12px">&#x1F930;</div>
+  <div style="font-size:15px;font-weight:700;margin-bottom:8px">Configure a gestacao</div>
+  <div style="font-size:13px;color:var(--dim);margin-bottom:20px">Informe a semana atual confirmada pelo medico no ultrassom. O app avancara os dias automaticamente.</div>
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:10px;text-align:left">
+    <div>
+      <label style="font-size:11px;color:var(--dim);font-weight:600;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Semana atual</label>
+      <input type="number" class="inp" id="gest-sem-inp" min="1" max="42" placeholder="Ex: 28" style="font-size:22px;font-weight:700;text-align:center;color:var(--purple)"/>
+    </div>
+    <div>
+      <label style="font-size:11px;color:var(--dim);font-weight:600;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">+ Dias</label>
+      <input type="number" class="inp" id="gest-dia-inp" min="0" max="6" value="0" style="font-size:22px;font-weight:700;text-align:center"/>
+    </div>
+  </div>
+  <div style="font-size:11px;color:var(--faint);margin-bottom:16px;text-align:left">Exemplo: medico disse "28 semanas e 3 dias" -> Semana: 28, Dias: 3</div>
+  <button class="btn-primary" onclick="saveGest()">Confirmar semana</button>
+</div>`;
+  }
+  const sem=sg.semanas,diasExtra=sg.dias;
+  const pct=Math.min(Math.round(sem/40*100),100);
+  const t=trimestre(sem);
+  const proximoMarco=MARCOS.find(m=>m.sem>sem);
+  const semsR=proximoMarco?proximoMarco.sem-sem:null;
+  const partoStr=parto?parto.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}):'--';
+  const diasParto=parto?Math.max(0,Math.floor((parto-new Date())/(1000*60*60*24))):0;
+  const marcoAtual=[...MARCOS].reverse().find(m=>m.sem<=sem);
+  let celulas='';
+  for(let s=1;s<=40;s++){
+    let cls='sem-cell';
+    if(s<sem)cls+=' passada';
+    else if(s===sem)cls+=' atual';
+    else cls+=' futura';
+    celulas+=`<div class="${cls}" title="Semana ${s}">${s}</div>`;
+  }
+  return`<div class="section-hdr">Gestacao</div>
+<div style="background:var(--surface);border:1px solid #f472b644;border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:0 0 0 1px #f472b622">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px">
+    <div>
+      <div style="font-size:32px;font-weight:800;color:#f9a8d4;line-height:1">${sem}<span style="font-size:14px;font-weight:600;margin-left:4px">sem.</span></div>
+      ${diasExtra>0?`<div style="font-size:12px;color:#f9a8d4;margin-top:2px">e ${diasExtra} dia${diasExtra>1?'s':''}</div>`:''}
+      <div style="font-size:11px;color:var(--dim);margin-top:4px">${t}o trimestre</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:24px;font-weight:800;color:#c084fc">${pct}%</div>
+      <div style="font-size:9px;color:var(--dim)">concluido</div>
+      <button onclick="editGest()" style="margin-top:6px;font-size:10px;color:#f9a8d4;background:rgba(244,114,182,.15);border:1px solid #f472b633;border-radius:6px;padding:3px 8px;cursor:pointer">Editar semana</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:2px;margin-bottom:5px">
+    <div class="trim-bar" style="background:${t>=1?'#f472b6':'var(--surface2)'}"><div style="font-size:8px;color:${t>=1?'#fff':'var(--faint)'};text-align:center;padding:1px 0">1 tri</div></div>
+    <div class="trim-bar" style="background:${t>=2?'#a78bfa':'var(--surface2)'}"><div style="font-size:8px;color:${t>=2?'#fff':'var(--faint)'};text-align:center;padding:1px 0">2 tri</div></div>
+    <div class="trim-bar" style="background:${t>=3?'#c084fc':'var(--surface2)'}"><div style="font-size:8px;color:${t>=3?'#fff':'var(--faint)'};text-align:center;padding:1px 0">3 tri</div></div>
+  </div>
+  <div style="height:8px;background:var(--surface2);border-radius:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#f472b6,#c084fc);border-radius:6px"></div></div>
+</div>
+${(function(){const t=getTamanho(sem);if(!t)return '';return '<div style="background:var(--surface);border:1px solid #f472b644;border-radius:14px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:14px"><div style="font-size:36px;flex-shrink:0">'+t.icon+'</div><div style="flex:1"><div style="font-size:10px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Tamanho do bebê</div><div style="font-size:16px;font-weight:700;color:#f9a8d4">'+t.comp+'</div><div style="font-size:12px;color:var(--dim);margin-top:2px">aprox. '+t.cm+' cm de comprimento</div></div><div style="text-align:center;background:var(--surface2);border-radius:10px;padding:8px 12px;flex-shrink:0"><div style="font-size:18px;font-weight:800;color:#f472b6">'+t.cm+'</div><div style="font-size:9px;color:var(--dim)">cm</div></div></div>';})()}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+  <div class="card" style="margin-bottom:0;border-color:#f472b644">
+    <div style="font-size:10px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">Parto previsto</div>
+    <div style="font-size:13px;font-weight:700;color:#f9a8d4">${partoStr}</div>
+    <div style="font-size:11px;color:var(--dim);margin-top:4px">${diasParto>0?diasParto+' dias restantes':'Chegou a hora!'}</div>
+  </div>
+  <div class="card" style="margin-bottom:0;border-color:#818cf833">
+    <div style="font-size:10px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${proximoMarco?'Proximo marco':'Marco atual'}</div>
+    ${proximoMarco?`<div style="font-size:13px;font-weight:700;color:var(--purple)">${proximoMarco.icon} Sem. ${proximoMarco.sem}</div><div style="font-size:11px;color:var(--dim);margin-top:3px">${proximoMarco.txt}</div><div style="font-size:10px;color:var(--purple);margin-top:3px">em ${semsR} sem.</div>`:`<div style="font-size:13px;font-weight:700;color:#4ade80">${marcoAtual?marcoAtual.icon+' '+marcoAtual.txt:'Parto chegou!'}</div>`}
+  </div>
+</div>
+<div class="card">
+  <div class="card-title">Calendario de semanas</div>
+  <div class="semana-grid">${celulas}</div>
+  <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,#818cf8,#c084fc)"></div><span style="font-size:10px;color:var(--dim)">Passada</span></div>
+    <div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,#f472b6,#c084fc)"></div><span style="font-size:10px;color:var(--dim)">Semana atual</span></div>
+    <div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:3px;background:var(--surface2)"></div><span style="font-size:10px;color:var(--dim)">Por vir</span></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-title">Marcos do desenvolvimento</div>
+  ${MARCOS.map(m=>{const p=m.sem<=sem;return`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);opacity:${p?1:.35}"><div style="font-size:18px;flex-shrink:0">${m.icon}</div><div style="flex:1"><div style="font-size:12px;font-weight:600;color:${p?'var(--text)':'var(--faint)'}">${m.txt}</div><div style="font-size:10px;color:var(--dim)">Semana ${m.sem}</div></div><div style="font-size:14px">${p?'[v]':'[ ]'}</div></div>`;}).join('')}
+</div>
+${S._editGest?`<div class="modal-wrap" onclick="if(event.target===this){S._editGest=false;render()}">
+  <div class="modal-box">
+    <div style="font-size:16px;font-weight:700;margin-bottom:6px">Editar semana da gestacao</div>
+    <div style="font-size:12px;color:var(--dim);margin-bottom:16px">Atualize sempre que o medico confirmar a semana no ultrassom. O app avancara automaticamente.</div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:16px">
+      <div><label style="font-size:11px;color:var(--dim);font-weight:600;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Semana</label><input type="number" class="inp" id="gest-edit-sem" min="1" max="42" value="${S.gestSemana||''}" style="font-size:22px;font-weight:700;text-align:center;color:var(--purple)"/></div>
+      <div><label style="font-size:11px;color:var(--dim);font-weight:600;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">+ Dias</label><input type="number" class="inp" id="gest-edit-dia" min="0" max="6" value="${S.gestDia||0}" style="font-size:22px;font-weight:700;text-align:center"/></div>
+    </div>
+    <button class="btn-primary" onclick="saveGestEdit()">Salvar</button>
+  </div>
+</div>`:''}`;
+}
+
+function saveGest(){
+  const sem=Number(document.getElementById('gest-sem-inp')?.value);
+  const dia=Number(document.getElementById('gest-dia-inp')?.value||0);
+  if(!sem||sem<1||sem>42){alert('Informe uma semana valida (1 a 42).');return;}
+  S.gestSemana=sem;S.gestDia=dia;S.gestDataRef=td();
+  render();showBanner('Gestacao configurada! O app avanca automaticamente a partir de hoje.');
+}
+function editGest(){S._editGest=true;render();}
+function saveGestEdit(){
+  const sem=Number(document.getElementById('gest-edit-sem')?.value);
+  const dia=Number(document.getElementById('gest-edit-dia')?.value||0);
+  if(!sem||sem<1||sem>42){alert('Semana invalida.');return;}
+  S.gestSemana=sem;S.gestDia=dia;S.gestDataRef=td();
+  S._editGest=false;render();
+  showBanner('Atualizado para '+sem+'a semana e '+dia+' dia(s). O app avanca automaticamente.');
+}
+
+function rReg(){
+  const f=S.form;
+  return`<div class="section-hdr">${S.editId?'Editar Registro':'Novo Registro'}</div>
+<div class="card"><label style="font-size:11px;color:var(--dim);font-weight:600;display:block;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">Data</label>
+<div style="display:grid;grid-template-columns:2fr 3fr 2fr;gap:8px">
+  <select id="f-day" class="inp" style="padding:10px 6px;text-align:center;font-size:15px;font-weight:600"></select>
+  <select id="f-month" class="inp" style="padding:10px 6px;text-align:center;font-size:14px;font-weight:600"></select>
+  <select id="f-year" class="inp" style="padding:10px 6px;text-align:center;font-size:15px;font-weight:600"></select>
+</div></div>
+<div class="card"><div style="font-size:11px;color:var(--dim);font-weight:600;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">Periodo</div>${PERIODOS.map(p=>`<button class="period-btn ${f.period===p.id?'sel':''}" onclick="setPeriod('${p.id}')"><span>${p.icon}</span><div><div>${p.label}</div><div style="font-size:10px;opacity:.6">${p.desc}</div></div></button>`).join('')}</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+  <div class="card" style="margin-bottom:0"><label style="font-size:11px;color:var(--dim);font-weight:600;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Glicemia (mg/dL)</label><input type="number" class="inp" id="f-glucose" value="${f.glucose}" placeholder="Ex: 95" style="font-size:18px;font-weight:700" oninput="updGluc(this.value)"/><div id="gluc-st" style="font-size:11px;margin-top:6px">${f.glucose?stInline(Number(f.glucose),f.period):''}</div></div>
+</div>
+<div class="card"><label style="font-size:11px;color:var(--dim);font-weight:600;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Observacoes (opcional)</label><textarea class="inp" id="f-notes" rows="3" placeholder="O que comeu, sintomas, etc...">${f.notes}</textarea></div>
+<button class="btn-primary" id="btn-save" onclick="saveRec()">${S.editId?'Atualizar Registro':'Salvar Registro'}</button>
+${S.editId?`<button class="btn-ghost" onclick="cancelEdit()">Cancelar edicao</button>`:''}`;
+}
+
+function stInline(val,period){const st=status(val,S.metas,period);return st?`<span style="color:${st.color}">* ${st.label}</span>`:''}
+function updGluc(v){const el=document.getElementById('gluc-st');if(el)el.innerHTML=v?stInline(Number(v),S.form.period):'';}
+
+function rLem(){
+  const ativos=S.lembretes.filter(l=>l.ativo).length;
+  return`<div class="section-hdr">Lembretes de Medicao</div>
+<div style="background:linear-gradient(135deg,#1e1b4b,#0f172a);border:1px solid var(--purple);border-radius:16px;padding:14px;margin-bottom:14px"><div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px">Notificacoes</div><div style="font-size:11px;color:#c7d2fe">Disponiveis ao instalar o app no celular via GitHub Pages.</div></div>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px"><div style="font-size:24px">||</div><div><div style="font-size:13px;font-weight:600">${ativos} lembrete${ativos!==1?'s':''} ativo${ativos!==1?'s':''}</div><div style="font-size:11px;color:var(--dim)">Configure os horarios de medicao</div></div></div>
+<div style="margin-bottom:14px">${S.lembretes.map(l=>`<div style="background:var(--surface);border:1px solid ${l.ativo?'#818cf833':'var(--border)'};border-radius:14px;padding:14px;margin-bottom:8px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:22px">${l.icon}</div><div style="flex:1"><div style="font-size:14px;font-weight:600;color:${l.ativo?'var(--text)':'var(--faint)'}">${l.label}</div><div style="font-size:12px;color:var(--dim)">${l.horario} &middot; ${l.dias.map(d=>DIAS[d]).join(', ')}</div></div><label class="toggle"><input type="checkbox" ${l.ativo?'checked':''} onchange="togLem(${l.id},this.checked)"/><span class="toggle-slider"></span></label></div><div style="display:flex;gap:6px;margin-top:10px"><button onclick="editLem(${l.id})" style="flex:1;padding:7px;border-radius:8px;background:var(--surface2);border:none;color:var(--muted);font-size:12px">Editar</button><button onclick="delLem(${l.id})" style="padding:7px 12px;border-radius:8px;background:#450a0a33;border:1px solid #450a0a;color:var(--red);font-size:12px">Del</button></div></div>`).join('')}</div>
+<button class="btn-primary" onclick="novoLem()">+ Novo Lembrete</button>
+${S.lDraft?rLemModal():''}`;
+}
+function rLemModal(){
+  const l=S.lDraft;
+  return`<div class="modal-wrap" onclick="if(event.target===this)closeLem()"><div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><div style="font-size:16px;font-weight:700">${l.id?'Editar':'Novo'} Lembrete</div><button onclick="closeLem()" style="background:var(--surface2);border:none;color:var(--muted);border-radius:8px;padding:6px 10px;font-size:14px">X</button></div>
+    <div style="margin-bottom:12px"><div style="font-size:11px;color:var(--dim);font-weight:600;margin-bottom:6px;text-transform:uppercase">Nome</div><input class="inp" id="ld-label" value="${l.label}" placeholder="Ex: Jejum, Pos-Cafe..."/></div>
+    <div style="margin-bottom:12px"><div style="font-size:11px;color:var(--dim);font-weight:600;margin-bottom:8px;text-transform:uppercase">Icone</div><div style="display:flex;gap:8px;flex-wrap:wrap">${['&#x1F319;','&#x2600;&#xFE0F;','&#x1F950;','&#x1F55B;','&#x1F37D;&#xFE0F;','&#x1F305;','&#x23F0;'].map((ic,i)=>`<button onclick="selIcon(${i})" style="width:40px;height:40px;border-radius:10px;border:2px solid ${l.iconIdx===i?'var(--purple)':'var(--border)'};background:${l.iconIdx===i?'var(--period-sel-bg)':'transparent'};font-size:20px;cursor:pointer">${ic}</button>`).join('')}</div></div>
+    <div style="margin-bottom:12px"><div style="font-size:11px;color:var(--dim);font-weight:600;margin-bottom:6px;text-transform:uppercase">Horario</div><div style="display:flex;justify-content:center"><input type="time" id="ld-horario" value="${l.horario}" style="background:var(--surface2);border:2px solid var(--purple);border-radius:10px;padding:8px 16px;color:var(--purple);font-size:15px;font-weight:700;text-align:center;outline:none;width:auto"/></div></div>
+    <div style="margin-bottom:18px"><div style="font-size:11px;color:var(--dim);font-weight:600;margin-bottom:10px;text-transform:uppercase">Dias da semana</div><div style="display:flex;gap:6px">${DIAS.map((d,i)=>`<button class="day-pill ${l.dias.includes(i)?'sel':''}" onclick="togDay(${i})">${d}</button>`).join('')}</div><div style="display:flex;gap:6px;margin-top:8px"><button onclick="selDays('todos')" style="flex:1;padding:6px;border-radius:8px;background:var(--surface2);border:none;color:var(--muted);font-size:11px">Todos</button><button onclick="selDays('semana')" style="flex:1;padding:6px;border-radius:8px;background:var(--surface2);border:none;color:var(--muted);font-size:11px">Seg-Sex</button><button onclick="selDays('fds')" style="flex:1;padding:6px;border-radius:8px;background:var(--surface2);border:none;color:var(--muted);font-size:11px">Fim sem.</button></div></div>
+    <button class="btn-primary" onclick="saveLem()">Salvar Lembrete</button>
+  </div></div>`;
+}
+
+function rMetas(){
+  const m=S.metasDraft;
+  function bar(mn,ds,mx){const tot=mx+30;return`<div class="range-bar"><div style="position:absolute;left:0;width:${mn/tot*100}%;height:100%;background:#60a5fa55"></div><div style="position:absolute;left:${mn/tot*100}%;width:${(ds-mn)/tot*100}%;height:100%;background:#4ade8066"></div><div style="position:absolute;left:${ds/tot*100}%;width:${(mx-ds)/tot*100}%;height:100%;background:#fbbf2455"></div><div style="position:absolute;left:${mx/tot*100}%;right:0;height:100%;background:#f8717155"></div></div>`;}
+  function mi(key,lbl,col){return`<div style="flex:1;min-width:0"><div style="font-size:9px;color:var(--dim);margin-bottom:3px;font-weight:600;text-transform:uppercase">${lbl}</div><input type="number" class="inp" id="m-${key}" value="${m[key]}" oninput="updMeta('${key}',this.value)" style="border:2px solid ${col}55;color:${col};font-size:18px;font-weight:700;text-align:center;padding:6px 2px;-webkit-text-size-adjust:none"/><div style="font-size:9px;color:var(--faint);text-align:center;margin-top:2px">mg/dL</div></div>`;}
+  return`<div class="section-hdr">Editar Metas Glicemicas</div>
+<div style="font-size:12px;color:var(--dim);margin-bottom:16px">Ajuste conforme orientacao do seu medico.</div>
+<div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap">${[['Minimo','#60a5fa','hipoglicemia'],['Desejavel','#4ade80','zona ideal'],['Maximo','#f87171','alerta']].map(([l,c,d])=>`<div style="display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 10px"><div style="width:8px;height:8px;border-radius:50%;background:${c}"></div><span style="font-size:11px;color:${c};font-weight:700">${l}</span><span style="font-size:10px;color:var(--faint)">${d}</span></div>`).join('')}</div>
+<div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:2px">Jejum / Pre-Refeicao</div><div style="font-size:11px;color:var(--dim);margin-bottom:14px">Jejum, Pre-Cafe, Pre-Almoco, Pre-Jantar</div><div style="display:flex;gap:10px">${mi('jejum_min','Minimo','#60a5fa')}${mi('jejum_desejavel','Desejavel','#4ade80')}${mi('jejum_max','Maximo','#f87171')}</div>${bar(m.jejum_min,m.jejum_desejavel,m.jejum_max)}<div style="display:flex;justify-content:space-between;font-size:9px"><span style="color:#60a5fa">Baixo</span><span style="color:#4ade80">Otimo</span><span style="color:#fbbf24">Atencao</span><span style="color:#f87171">Alto</span></div></div>
+<div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:2px">Pos-Refeicao (2h)</div><div style="font-size:11px;color:var(--dim);margin-bottom:14px">Pos-Cafe, Pos-Almoco, Pos-Jantar</div><div style="display:flex;gap:10px">${mi('pos_min','Minimo','#60a5fa')}${mi('pos_desejavel','Desejavel','#4ade80')}${mi('pos_max','Maximo','#f87171')}</div>${bar(m.pos_min,m.pos_desejavel,m.pos_max)}<div style="display:flex;justify-content:space-between;font-size:9px"><span style="color:#60a5fa">Baixo</span><span style="color:#4ade80">Otimo</span><span style="color:#fbbf24">Atencao</span><span style="color:#f87171">Alto</span></div></div>
+<div style="display:flex;gap:8px"><button class="btn-ghost" style="width:auto;flex:1;margin-top:0" onclick="resetMetas()">Padrao SBD</button><button class="btn-primary" style="flex:2" id="btn-metas" onclick="saveMetas()">Salvar Metas</button></div>`;
+}
+
+function rHist(){
+  const ch=chartData();
+  const recs=[...S.records].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,30);
+  const maxI=ch.length?Math.max(...ch.map(d=>d.ins),1):1;
+  return`<div class="section-hdr">Historico</div>
+<div style="font-size:12px;color:var(--dim);margin-bottom:16px">${S.records.length} registros no total</div>
+
+${recs.map(rec=>{const p=PERIODOS.find(p=>p.id===rec.period);const st=status(rec.glucose,S.metas,rec.period);return`<div class="rec-item" style="border:1px solid ${st?st.color:'#fff'}22"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:20px">${p?p.icon:''}</div><div style="flex:1"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:13px;font-weight:600">${p?p.label:''}</span><span class="badge" style="color:${st?st.color:''};background:${st?st.bg:''}">${st?st.label:''}</span></div><div style="font-size:11px;color:var(--dim)">${fmtL(rec.date)}</div>${rec.notes?`<div style="font-size:11px;color:var(--faint);margin-top:2px">${rec.notes}</div>`:''}</div><div style="text-align:right"><div style="font-size:20px;font-weight:700;color:${st?st.color:'#fff'}">${rec.glucose}</div><div style="font-size:10px;color:var(--dim)">mg/dL</div></div></div><div style="display:flex;gap:6px;margin-top:10px"><button onclick="editRec(${rec.id})" style="flex:1;padding:6px;border-radius:8px;background:var(--surface2);border:none;color:var(--muted);font-size:12px">Editar</button><button onclick="delRec(${rec.id})" style="padding:6px 12px;border-radius:8px;background:#450a0a33;border:1px solid #450a0a;color:var(--red);font-size:12px">Del</button></div></div>`;}).join('')}`;
+}
+
+function bindForm(){
+  // Populate day select
+  var dayEl=document.getElementById('f-day');
+  var monEl=document.getElementById('f-month');
+  var yrEl=document.getElementById('f-year');
+  if(dayEl && monEl && yrEl){
+    var parts=S.form.date.split('-');
+    var curY=parseInt(parts[0]),curM=parseInt(parts[1]),curD=parseInt(parts[2]);
+    var MONTHS=['Janeiro','Fevereiro','Marco','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    // days
+    dayEl.innerHTML='';
+    for(var d=1;d<=31;d++){var o=document.createElement('option');o.value=d;o.textContent=d<10?'0'+d:''+d;if(d===curD)o.selected=true;dayEl.appendChild(o);}
+    // months
+    monEl.innerHTML='';
+    for(var m=1;m<=12;m++){var o=document.createElement('option');o.value=m;o.textContent=MONTHS[m-1];if(m===curM)o.selected=true;monEl.appendChild(o);}
+    // years
+    yrEl.innerHTML='';
+    for(var y=2024;y<=2026;y++){var o=document.createElement('option');o.value=y;o.textContent=y;if(y===curY)o.selected=true;yrEl.appendChild(o);}
+    // listeners
+    function readDate(){
+      var dy=parseInt(dayEl.value),mo=parseInt(monEl.value),yr=parseInt(yrEl.value);
+      S.form.date=yr+'-'+(mo<10?'0'+mo:''+mo)+'-'+(dy<10?'0'+dy:''+dy);
+    }
+    dayEl.onchange=readDate; monEl.onchange=readDate; yrEl.onchange=readDate;
+  }
+  ['f-glucose','f-notes'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('input',syncForm);});
+}
+function syncForm(){['glucose','notes'].forEach(function(k){var el=document.getElementById('f-'+k);if(el)S.form[k]=el.value;});}
+function setPeriod(id){syncForm();S.form.period=id;render();}
+function saveRec(){
+  syncForm();const f=S.form;if(!f.glucose)return;
+  if(S.editId!==null){S.records=S.records.map(x=>x.id===S.editId?{...f,id:S.editId,glucose:Number(f.glucose)}:x);S.editId=null;}
+  else S.records.push({...f,id:Date.now(),glucose:Number(f.glucose)});
+  S.form={date:td(),period:'jejum',glucose:'',notes:''};
+  const btn=document.getElementById('btn-save');
+  if(btn){btn.textContent='Salvo!';btn.classList.add('btn-success');setTimeout(()=>render(),1200);}
+}
+function cancelEdit(){S.editId=null;S.form={date:td(),period:'jejum',glucose:'',notes:''};render();}
+function editRec(id){const r=S.records.find(r=>r.id===id);if(!r)return;S.form={...r};S.editId=id;goTab('registro');}
+function delRec(id){showConfirm('Remover registro?',function(){S.records=S.records.filter(function(r){return r.id!==id;});render();});}
+
+const ICONS_ARR=['&#x1F319;','&#x2600;&#xFE0F;','&#x1F950;','&#x1F55B;','&#x1F37D;&#xFE0F;','&#x1F305;','&#x23F0;'];
+function novoLem(){S.lDraft={id:null,label:'',icon:ICONS_ARR[7],iconIdx:7,horario:'08:00',dias:[0,1,2,3,4,5,6],ativo:true};render();}
+function editLem(id){const l=S.lembretes.find(x=>x.id===id);if(!l)return;S.lDraft={...l,dias:[...l.dias]};render();}
+function showConfirm(msg,onYes){
+  var existing=document.getElementById('confirm-modal');
+  if(existing)existing.remove();
+  var overlay=document.createElement('div');
+  overlay.id='confirm-modal';
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box';
+  var box=document.createElement('div');
+  box.style.cssText='background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:300px;text-align:center';
+  var icon=document.createElement('div');icon.style.cssText='font-size:28px;margin-bottom:12px';icon.textContent='🗑️';
+  var title=document.createElement('div');title.style.cssText='font-size:15px;font-weight:700;margin-bottom:6px;color:var(--text)';title.textContent=msg;
+  var sub=document.createElement('div');sub.style.cssText='font-size:13px;color:var(--dim);margin-bottom:20px';sub.textContent='Esta ação não pode ser desfeita.';
+  var row=document.createElement('div');row.style.cssText='display:flex;gap:10px';
+  var btnCancel=document.createElement('button');
+  btnCancel.style.cssText='flex:1;padding:12px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:14px;cursor:pointer;font-family:inherit';
+  btnCancel.textContent='Cancelar';
+  btnCancel.onclick=function(){overlay.remove();};
+  var btnOk=document.createElement('button');
+  btnOk.style.cssText='flex:1;padding:12px;border-radius:10px;background:#450a0a;border:1px solid #f87171;color:#f87171;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit';
+  btnOk.textContent='Remover';
+  btnOk.onclick=function(){overlay.remove();onYes();};
+  row.appendChild(btnCancel);row.appendChild(btnOk);
+  box.appendChild(icon);box.appendChild(title);box.appendChild(sub);box.appendChild(row);
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+}
+function delLem(id){showConfirm('Remover lembrete?',function(){S.lembretes=S.lembretes.filter(function(l){return l.id!==id;});render();});}
+function togLem(id,v){S.lembretes=S.lembretes.map(l=>l.id===id?{...l,ativo:v}:l);render();}
+function closeLem(){S.lDraft=null;render();}
+function selIcon(i){S.lDraft.icon=ICONS_ARR[i];S.lDraft.iconIdx=i;render();}
+function togDay(d){const dias=S.lDraft.dias,i=dias.indexOf(d);i>=0?dias.splice(i,1):dias.push(d);dias.sort((a,b)=>a-b);render();}
+function selDays(p){S.lDraft.dias=p==='todos'?[0,1,2,3,4,5,6]:p==='semana'?[1,2,3,4,5]:[0,6];render();}
+function saveLem(){
+  const l=S.lDraft;
+  const label=document.getElementById('ld-label')?.value||l.label;
+  const horario=document.getElementById('ld-horario')?.value||l.horario;
+  if(!label||!horario||!l.dias.length){alert('Preencha nome, horario e pelo menos um dia.');return;}
+  const sv={...l,label,horario};
+  if(sv.id)S.lembretes=S.lembretes.map(x=>x.id===sv.id?sv:x);
+  else{sv.id=Date.now();S.lembretes.push(sv);}
+  S.lDraft=null;render();showBanner('Lembrete "'+sv.label+'" salvo as '+sv.horario);
+}
+
+function updMeta(k,v){S.metasDraft[k]=Number(v);}
+function saveMetas(){S.metas={...S.metasDraft};const btn=document.getElementById('btn-metas');if(btn){btn.textContent='Metas salvas!';btn.classList.add('btn-success');setTimeout(()=>{btn.textContent='Salvar Metas';btn.classList.remove('btn-success');},2000);}}
+function resetMetas(){S.metasDraft={...DEF_METAS};render();}
+
+render();
+</script>
+</body>
+</html>
